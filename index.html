@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stacey's Advent</title>
+<meta name="claude:search" content="A cozy advent calendar reveal page. Each day opens with a snowy envelope that you tap to reveal the day's surprise. Day 7 is a colorful prize wheel you spin to win little treats like hugs, kisses and massages, with a rare jackpot. Retro winter style with falling snow, cream and cherry red.">
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, tender, a little silly
+   IDEA: an advent pocket you open on your phone, then a fairground prize wheel
+   PICTURE: snowy envelope, then a big candy-coloured wheel
+   COLOUR and TYPE: cream, cherry red, teal, mustard; DynaPuff throughout
+   LAYOUT: one column, envelope first, wheel below */
+:root{color-scheme:light dark;--bg:light-dark(#FBF5E6,#1d2a3a);--ink:light-dark(#2B2B2B,#FBF5E6);--red:#D7263D;--teal:light-dark(#167F75,#7FE0D4);--card:light-dark(#FFFFFF,#24364a);--soft:light-dark(#6b5d48,#cfc3ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'DynaPuff',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:light-dark(#9FCFD3,#ffffff);opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 48px}
+.top{text-align:center;color:var(--teal);font-weight:500;font-size:15px}
+</style>
+<div class="snow" id="snow"></div>
+<main>
+<div class="top">Stacey's Advent</div>
+
+<style>
+.env{position:relative;margin:26px auto 0;width:min(100%,380px);aspect-ratio:3/2;cursor:pointer;border:0;background:none;padding:0;display:block;font:inherit;color:inherit}
+.env:focus-visible{outline:3px solid var(--teal);outline-offset:6px;border-radius:14px}
+.back{position:absolute;inset:0;background:var(--red);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.letter{position:absolute;left:8%;right:8%;top:10%;bottom:8%;background:var(--card);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .7s .35s cubic-bezier(.2,.9,.3,1.2);color:var(--ink)}
+.letter b{font-size:56px;line-height:1;color:var(--red)}
+.letter span{font-size:15px;color:var(--soft)}
+.front{position:absolute;inset:0;border-radius:14px;background:linear-gradient(to top right,#C21F35 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(to top left,#C21F35 50%,transparent 50%) right/50% 100% no-repeat}
+.flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s;z-index:3}
+.flap::before{content:"";position:absolute;inset:0;background:#E23A50;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:14px 14px 0 0}
+.seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#F2B134;border:3px solid #3A2E2A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#3A2E2A;z-index:4;transition:opacity .3s}
+.hint{text-align:center;margin-top:16px;color:var(--soft);font-size:15px}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .seal{opacity:0}
+.open .letter{transform:translateY(-38%)}
+</style>
+<button class="env" id="env" aria-label="Open today's envelope">
+<div class="back"></div>
+<div class="letter"><b id="dnum">7</b><span>December</span></div>
+<div class="front"></div>
+<div class="flap"></div>
+<div class="seal" id="seal">7</div>
+</button>
+<div class="hint" id="hint">Tap the envelope to open it</div>
+
+<style>
+.reveal{margin-top:30px;opacity:0;transform:translateY(16px);transition:opacity .5s .9s,transform .5s .9s;pointer-events:none}
+.shown .reveal{opacity:1;transform:none;pointer-events:auto}
+h1{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0;color:var(--red);text-align:center;text-wrap:balance}
+.sub{text-align:center;margin:10px auto 0;max-width:34ch;color:var(--soft)}
+.wheelbox{position:relative;width:min(100%,360px);aspect-ratio:1;margin:26px auto 0}
+.wheelbox svg{position:absolute;inset:0;width:100%;height:100%}
+.pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #3A2E2A;z-index:2;filter:drop-shadow(0 2px 0 #F2B134)}
+.spin{display:block;margin:22px auto 0;font:inherit;font-weight:700;font-size:22px;padding:14px 34px;min-height:56px;border-radius:999px;border:3px solid #3A2E2A;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 #3A2E2A;transition:transform .1s}
+.spin:active{transform:translateY(4px);box-shadow:0 1px 0 #3A2E2A}
+.spin:disabled{opacity:.6;cursor:default}
+.spin:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+.win{margin-top:22px;background:var(--card);border:2.5px solid #3A2E2A;border-radius:18px;padding:18px;text-align:center;box-shadow:4px 4px 0 var(--teal);display:none}
+.win.on{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.win small{color:var(--soft);font-size:14px}
+.win b{display:block;font-size:30px;line-height:1.1;color:var(--red);margin:4px 0}
+.win p{margin:6px 0 0;font-size:15px}
+.log{margin-top:22px;text-align:center;font-size:14px;color:var(--soft)}
+.log ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.log li{background:var(--card);border:1.5px solid #3A2E2A;border-radius:999px;padding:3px 10px;color:var(--ink)}
+.empty{text-align:center;color:var(--soft)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:10px;height:14px;animation:drop 2.6s ease-in forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(540deg)}}
+.jack main{animation:shake .12s linear 18}
+@keyframes shake{25%{transform:translate(-6px,3px) rotate(-1deg)}50%{transform:translate(5px,-4px) rotate(1deg)}75%{transform:translate(-3px,-2px)}}
+.jack{animation:flash .25s steps(1) 14}
+@keyframes flash{0%{background:#F2B134}33%{background:#F49AC2}66%{background:#2EC4B6}}
+.win.jp b{font-size:clamp(40px,12vw,58px);background:linear-gradient(90deg,#D7263D,#F2B134,#2EC4B6,#F49AC2,#D7263D);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rain 1s linear infinite}
+@keyframes rain{to{background-position:300% 0}}
+.win.jp small{font-size:18px;font-weight:700;color:var(--red)}
+.win.jp p{font-size:19px;font-weight:500}
+
+</style>
+<section class="reveal" id="reveal" aria-live="polite"></section>
+<div class="conf" id="conf"></div>
+</main>
+
+<script>
+{
+const PRIZES=[
+ {t:'Hug, 15 seconds',c:'#D7263D',k:'#FFFFFF',w:3,line:'15 full seconds. Counting out loud. No letting go early.'},
+ {t:'Kiss',c:'#FBF5E6',k:'#D7263D',w:3,line:'Delivery: immediately.'},
+ {t:'Shoulder chuh chuh',c:'#2EC4B6',k:'#14403B',w:2,line:'5 whole minutes, starting now.'},
+ {t:'Foot chuh chuh',c:'#F2B134',k:'#5E3700',w:2,line:'Socks off. The driver has been warned.'},
+ {t:'Dune cuddle',c:'#F49AC2',k:'#7E1129',w:2,line:'The cat will be delivered to your lap. Cooperation not guaranteed.'},
+ {t:'Cukerka',c:'#2E7D4F',k:'#FFFFFF',w:2,line:'Something tasty and sweet, brought right to you.'},
+ {t:'Back chuh chuh',c:'#D7263D',k:'#FFFFFF',w:2,line:'Exactly where you want it. Guided by you.'},
+ {t:"Michael's choice",c:'#FBF5E6',k:'#167F75',w:2,line:'He can do whatever he wants to you for 15 seconds. High chance of inappropriate behaviour.'},
+ {t:'Spin again',c:'#2EC4B6',k:'#14403B',w:2,line:'Lucky you. Go again!'},
+ {t:'JACKPOT',c:'#F2B134',k:'#B3152E',w:1,line:'You get WHATEVER you want. Literally anything. Just say it out loud.'}
+];
+const N=PRIZES.length,SEG=360/N;
+const snow=document.getElementById('snow');
+snow.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${7+(i%5)*2}s;animation-delay:-${(i*1.3)%10}s;width:${4+(i%3)*2}px;height:${4+(i%3)*2}px"></i>`).join('');
+const env=document.getElementById('env'),rev=document.getElementById('reveal');
+const hashDay=()=>{const m=location.hash.match(/^#day-(\d{1,2})$/);if(m)return +m[1];const d=new Date();return d.getMonth()===11&&d.getDate()<=24?d.getDate():7};
+function wheelSVG(){
+ const R=150,C=160;let out=`<svg viewBox="0 0 320 320" aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R+8}" fill="#3A2E2A"/><g id="wg">`;
+ PRIZES.forEach((p,i)=>{
+  const a0=(i*SEG-90)*Math.PI/180,a1=((i+1)*SEG-90)*Math.PI/180;
+  const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1);
+  out+=`<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${p.c}" stroke="#3A2E2A" stroke-width="2"/>`;
+  const mid=i*SEG+SEG/2;
+  out+=`<text transform="rotate(${mid} ${C} ${C}) translate(${C} ${C-R+16}) rotate(90)" font-family="DynaPuff, sans-serif" font-size="${p.t.length>14?10:p.t.length>10?11:13}" font-weight="700" fill="${p.k}" text-anchor="start" dominant-baseline="middle">${p.t}</text>`;
+ });
+ for(let i=0;i<N;i++){const a=(i*SEG-90)*Math.PI/180;out+=`<circle cx="${(C+(R+4)*Math.cos(a)).toFixed(1)}" cy="${(C+(R+4)*Math.sin(a)).toFixed(1)}" r="3.2" fill="#F2B134"/>`;}
+ out+=`</g><circle cx="${C}" cy="${C}" r="26" fill="#FBF5E6" stroke="#3A2E2A" stroke-width="3"/><text x="${C}" y="${C+1}" font-family="DynaPuff, sans-serif" font-size="13" font-weight="700" fill="#D7263D" text-anchor="middle" dominant-baseline="middle">SPIN</text></svg>`;
+ return out;
+}
+let angle=0,spinning=false,wins=[],ac=null;
+function tick(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=900;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.04);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.05);}catch(e){}}
+function ding(){try{if(!ac)return;[660,880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.12+.4);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.45);});}catch(e){}}
+function confetti(n=60){const c=document.getElementById('conf'),cols=['#D7263D','#F2B134','#2EC4B6','#F49AC2','#FFFFFF'];c.innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join('');setTimeout(()=>c.innerHTML='',4000);}
+function pick(){const tot=PRIZES.reduce((s,p)=>s+p.w,0);let r=Math.random()*tot;for(let i=0;i<N;i++){r-=PRIZES[i].w;if(r<0)return i;}return 0;}
+function spin(){
+ if(spinning)return;spinning=true;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();}catch(e){ac=null}
+ const btn=document.getElementById('spinb');btn.disabled=true;document.getElementById('win').classList.remove('on');
+ const i=pick(),jitter=(Math.random()*.7+.15)*SEG;
+ const target=360-(i*SEG+jitter);
+ const start=angle,end=start+360*6+((target-start%360)+360)%360,dur=5200,t0=performance.now();
+ let lastSeg=Math.floor(start/SEG);const g=document.getElementById('wg');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function frame(now){
+  const p=reduce?1:Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);angle=start+(end-start)*e;
+  g.setAttribute('transform',`rotate(${angle%360} 160 160)`);
+  const s=Math.floor(angle/SEG);if(s!==lastSeg){lastSeg=s;tick();}
+  if(p<1)requestAnimationFrame(frame);else done(i);
+ }
+ requestAnimationFrame(frame);
+}
+function done(i){
+ spinning=false;const p=PRIZES[i],w=document.getElementById('win'),btn=document.getElementById('spinb');btn.disabled=false;
+ const jp=p.t==='JACKPOT';w.classList.toggle('jp',jp);
+ w.innerHTML=jp?`<small>🚨 OH MY GOD 🚨</small><b>JACKPOT!!!</b><p>${p.line}</p><small>(the driver is legally obligated)</small>`:`<small>${p.t==='Spin again'?'So close…':'You won'}</small><b>${p.t}</b><p>${p.line}</p>`;w.classList.add('on');
+ if(jp){document.body.classList.remove('jack');void document.body.offsetWidth;document.body.classList.add('jack');setTimeout(()=>document.body.classList.remove('jack'),3600);[0,700,1400,2100].forEach(d=>setTimeout(()=>{confetti(120);ding();},d));}
+ if(p.t!=='Spin again'){wins.push(p.t);document.getElementById('log').innerHTML=`Tonight's winnings<ul>${wins.map(x=>`<li>${x}</li>`).join('')}</ul>`;}
+ btn.textContent=p.t==='Spin again'?'Spin again!':'Spin the wheel';
+ ding();confetti(p.t==='JACKPOT'?140:60);
+}
+function render(){
+ const n=hashDay();
+ document.getElementById('dnum').textContent=n;document.getElementById('seal').textContent=n;
+ env.classList.remove('open');document.body.classList.remove('shown');
+ document.getElementById('hint').textContent='Tap the envelope to open it';
+ rev.innerHTML=n===7?`<h1>The Prize Wheel</h1><p class="sub">Spin it. Whatever it lands on, Michael delivers. Right now. As many spins as you like tonight.</p><div class="wheelbox"><div class="pointer"></div>${wheelSVG()}</div><button class="spin" id="spinb">Spin the wheel</button><div class="win" id="win"></div><div class="log" id="log"></div>`
+  :`<p class="empty">This envelope is still sealed. Check your pocket for today's card.</p>`;
+}
+env.addEventListener('click',()=>{env.classList.add('open');document.body.classList.add('shown');document.getElementById('hint').textContent='';});
+rev.addEventListener('click',e=>{if(e.target.closest('#spinb'))spin();});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
