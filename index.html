@@ -29,8 +29,6 @@ main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px
 .top{text-align:center;color:var(--teal);font-weight:500;font-size:15px}
 </style>
 <div class="snow" id="snow"></div>
-<div class="dim"></div>
-<button class="mute" id="mute" aria-label="Music on or off">♪ Music: on</button>
 <main>
 <div class="top">Stacey's Advent</div>
 
@@ -81,23 +79,6 @@ h1{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0;color:var(--red);tex
 .log ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .log li{background:var(--card);border:1.5px solid #3A2E2A;border-radius:999px;padding:3px 10px;color:var(--ink)}
 .empty{text-align:center;color:var(--soft)}
-.wheelbox{transition:transform .5s}
-.spinning .wheelbox{transform:scale(1.05)}
-.dim{position:fixed;inset:0;background:rgba(10,15,30,.45);opacity:0;pointer-events:none;transition:opacity .6s;z-index:0}
-.spinning .dim{opacity:1}
-.spinning main{z-index:1}
-.pointer{transition:transform .08s}
-.pointer.flick{transform:translateX(-50%) rotate(-24deg)}
-.bulb{animation:blink 1.2s steps(1) infinite}
-.bulb.b{animation-delay:.6s}
-.spinning .bulb{animation-duration:.25s}
-.spinning .bulb.b{animation-delay:.125s}
-@keyframes blink{50%{fill:#FFF6C8}}
-.sus{text-align:center;min-height:1.6em;margin-top:12px;font-weight:700;font-size:20px;color:var(--red)}
-.spinning .sus{color:#FFF6C8}
-.mute{position:fixed;top:12px;right:12px;z-index:6;font:inherit;font-size:14px;padding:8px 12px;min-height:44px;border-radius:999px;border:2px solid #3A2E2A;background:var(--card);color:var(--ink);cursor:pointer;display:none}
-.mute.on{display:block}
-
 .conf{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .conf i{position:absolute;top:-12px;width:10px;height:14px;animation:drop 2.6s ease-in forwards}
 @keyframes drop{to{transform:translateY(110vh) rotate(540deg)}}
@@ -143,51 +124,34 @@ function wheelSVG(){
   const mid=i*SEG+SEG/2;
   out+=`<text transform="rotate(${mid} ${C} ${C}) translate(${C} ${C-R+16}) rotate(90)" font-family="DynaPuff, sans-serif" font-size="${p.t.length>14?10:p.t.length>10?11:13}" font-weight="700" fill="${p.k}" text-anchor="start" dominant-baseline="middle">${p.t}</text>`;
  });
- for(let i=0;i<N*2;i++){const a=(i*SEG/2-90)*Math.PI/180;out+=`<circle class="bulb${i%2?' b':''}" cx="${(C+(R+4)*Math.cos(a)).toFixed(1)}" cy="${(C+(R+4)*Math.sin(a)).toFixed(1)}" r="3.4" fill="#F2B134"/>`;}
+ for(let i=0;i<N;i++){const a=(i*SEG-90)*Math.PI/180;out+=`<circle cx="${(C+(R+4)*Math.cos(a)).toFixed(1)}" cy="${(C+(R+4)*Math.sin(a)).toFixed(1)}" r="3.2" fill="#F2B134"/>`;}
  out+=`</g><circle cx="${C}" cy="${C}" r="26" fill="#FBF5E6" stroke="#3A2E2A" stroke-width="3"/><text x="${C}" y="${C+1}" font-family="DynaPuff, sans-serif" font-size="13" font-weight="700" fill="#D7263D" text-anchor="middle" dominant-baseline="middle">SPIN</text></svg>`;
  return out;
 }
-let angle=0,spinning=false,wins=[],ac=null,master=null,musicGain=null,musicOn=true,musicTimer=null,noiseBuf=null;
-function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);musicGain=ac.createGain();musicGain.gain.value=.5;musicGain.connect(master);const len=ac.sampleRate*2;noiseBuf=ac.createBuffer(1,len,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}ac.resume&&ac.resume();}catch(e){ac=null}}
-function note(f,t,dur,vol,type,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest||master);o.start(t);o.stop(t+dur+.05);}
-function bell(t,vol,dest){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noiseBuf;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);n.connect(f).connect(g).connect(dest||master);n.start(t,Math.random());n.stop(t+.15);}
-// Jingle Bells (traditional, public domain), music-box arrangement
-const NT={C4:261.6,G3:196,E5:659.3,G5:784,C5:523.3,D5:587.3,F5:698.5,A4:440,F3:174.6,C3:130.8,G4:392,E4:329.6};
-const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
-['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
-const BASS=['C3','G3','C3','G3','C3','G3','C3','G3','F3','C3','C3','G3','G3','C3','G3','G3','C3','G3','C3','G3','C3','G3','C3','G3','F3','C3','C3','G3','G3','C3','C3','C3'];
-const BEAT=.32;
-function playLoop(){if(!ac||!musicOn)return;const t0=ac.currentTime+.05;let t=t0;for(const [n,d] of MEL){note(NT[n],t,Math.min(1.2,d*BEAT*1.6),.16,'sine',musicGain);note(NT[n]*2,t,.25,.035,'triangle',musicGain);t+=d*BEAT;}
- const total=t-t0;for(let b=0;b<total/BEAT/2;b++){const bt=t0+b*BEAT*2;note(NT[BASS[b%BASS.length]],bt,BEAT*1.8,.09,'triangle',musicGain);bell(bt+BEAT,.05,musicGain);}
- clearTimeout(musicTimer);musicTimer=setTimeout(playLoop,(total+.6)*1000);}
-function startMusic(){audio();if(!ac)return;musicOn=true;const m=document.getElementById('mute');m.classList.add('on');m.textContent='♪ Music: on';playLoop();}
-function stopMusic(){musicOn=false;clearTimeout(musicTimer);if(musicGain){const g=musicGain;g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{musicGain=ac.createGain();musicGain.gain.value=.5;musicGain.connect(master);},300);}document.getElementById('mute').textContent='♪ Music: off';}
-function duck(v){if(musicGain&&ac)musicGain.gain.setTargetAtTime(v,ac.currentTime,.2);}
-function tick(){if(!ac)return;note(1100,ac.currentTime,.035,.06,'square');const p=document.querySelector('.pointer');if(p){p.classList.add('flick');setTimeout(()=>p.classList.remove('flick'),70);}}
-function ding(){if(!ac)return;[660,880,1320,1760].forEach((f,i)=>note(f,ac.currentTime+i*.1,.6,.1,'triangle'));}
-let roll=null;
-function drumroll(sec){if(!ac)return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();n.buffer=noiseBuf;n.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;const t=ac.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+sec);lfo.frequency.value=28;lg.gain.value=.5;lfo.connect(lg).connect(g.gain);n.connect(f).connect(g).connect(master);n.start(t);lfo.start(t);roll={n,lfo,g};}
-function crash(){if(!ac)return;if(roll){try{roll.n.stop();roll.lfo.stop();}catch(e){}roll=null;}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noiseBuf;f.type='highpass';f.frequency.value=3000;const t=ac.currentTime;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+1.5);note(130.8,t,.6,.3,'sine');}
+let angle=0,spinning=false,wins=[],ac=null;
+function tick(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=900;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.04);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.05);}catch(e){}}
+function ding(){try{if(!ac)return;[660,880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.12+.4);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.45);});}catch(e){}}
 function confetti(n=60){const c=document.getElementById('conf'),cols=['#D7263D','#F2B134','#2EC4B6','#F49AC2','#FFFFFF'];c.innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join('');setTimeout(()=>c.innerHTML='',4000);}
 function pick(){const tot=PRIZES.reduce((s,p)=>s+p.w,0);let r=Math.random()*tot;for(let i=0;i<N;i++){r-=PRIZES[i].w;if(r<0)return i;}return 0;}
 function spin(){
- if(spinning)return;spinning=true;audio();duck(.18);
- const btn=document.getElementById('spinb'),sus=document.getElementById('sus');btn.disabled=true;document.getElementById('win').classList.remove('on');document.body.classList.add('spinning');
- const i=pick(),jitter=(Math.random()*.6+.2)*SEG,target=360-(i*SEG+jitter);
+ if(spinning)return;spinning=true;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();}catch(e){ac=null}
+ const btn=document.getElementById('spinb');btn.disabled=true;document.getElementById('win').classList.remove('on');
+ const i=pick(),jitter=(Math.random()*.7+.15)*SEG;
+ const target=360-(i*SEG+jitter);
+ const start=angle,end=start+360*6+((target-start%360)+360)%360,dur=5200,t0=performance.now();
+ let lastSeg=Math.floor(start/SEG);const g=document.getElementById('wg');
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const back=angle-18,end=angle+360*9+((target-angle%360)+360)%360,over=3.5,dur=reduce?10:8200,g=document.getElementById('wg');
- let lastSeg=Math.floor(angle/(SEG/2)),rolled=false;const t0=performance.now()+420;
- const set=a=>{angle=a;g.setAttribute('transform',`rotate(${a%360} 160 160)`);const s=Math.floor(a/(SEG/2));if(s!==lastSeg){lastSeg=s;tick();}};
- const start0=angle;sus.textContent='Here we go…';
- function wind(now){const p=Math.min(1,(now-(t0-420))/420);set(start0+(back-start0)*(1-Math.pow(1-p,2)));if(p<1)requestAnimationFrame(wind);else requestAnimationFrame(main);}
- function main(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,5);set(back+(end+over-back)*e);
-  sus.textContent=p<.35?'Spinning!':p<.65?'Slowing down…':p<.85?'Ooooh…':'Come on…';
-  if(!rolled&&p>.68){rolled=true;drumroll(dur*.32/1000);}
-  if(p<1)requestAnimationFrame(main);else{const s0=performance.now();(function settle(n){const q=Math.min(1,(n-s0)/450);set(end+over*(1-(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(settle);else done(i);})(s0);}}
- if(reduce){set(end);done(i);}else requestAnimationFrame(wind);
+ function frame(now){
+  const p=reduce?1:Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);angle=start+(end-start)*e;
+  g.setAttribute('transform',`rotate(${angle%360} 160 160)`);
+  const s=Math.floor(angle/SEG);if(s!==lastSeg){lastSeg=s;tick();}
+  if(p<1)requestAnimationFrame(frame);else done(i);
+ }
+ requestAnimationFrame(frame);
 }
 function done(i){
- spinning=false;crash();duck(.5);document.body.classList.remove('spinning');document.getElementById('sus').textContent='';const p=PRIZES[i],w=document.getElementById('win'),btn=document.getElementById('spinb');btn.disabled=false;
+ spinning=false;const p=PRIZES[i],w=document.getElementById('win'),btn=document.getElementById('spinb');btn.disabled=false;
  const jp=p.t==='JACKPOT';w.classList.toggle('jp',jp);
  w.innerHTML=jp?`<small>🚨 OH MY GOD 🚨</small><b>JACKPOT!!!</b><p>${p.line}</p><small>(the driver is legally obligated)</small>`:`<small>${p.t==='Spin again'?'So close…':'You won'}</small><b>${p.t}</b><p>${p.line}</p>`;w.classList.add('on');
  if(jp){document.body.classList.remove('jack');void document.body.offsetWidth;document.body.classList.add('jack');setTimeout(()=>document.body.classList.remove('jack'),3600);[0,700,1400,2100].forEach(d=>setTimeout(()=>{confetti(120);ding();},d));}
@@ -200,12 +164,11 @@ function render(){
  document.getElementById('dnum').textContent=n;document.getElementById('seal').textContent=n;
  env.classList.remove('open');document.body.classList.remove('shown');
  document.getElementById('hint').textContent='Tap the envelope to open it';
- rev.innerHTML=n===7?`<h1>The Prize Wheel</h1><p class="sub">Spin it. Whatever it lands on, Michael delivers. Right now. As many spins as you like tonight.</p><div class="wheelbox"><div class="pointer"></div>${wheelSVG()}</div><div class="sus" id="sus"></div><button class="spin" id="spinb">Spin the wheel</button><div class="win" id="win"></div><div class="log" id="log"></div>`
+ rev.innerHTML=n===7?`<h1>The Prize Wheel</h1><p class="sub">Spin it. Whatever it lands on, Michael delivers. Right now. As many spins as you like tonight.</p><div class="wheelbox"><div class="pointer"></div>${wheelSVG()}</div><button class="spin" id="spinb">Spin the wheel</button><div class="win" id="win"></div><div class="log" id="log"></div>`
   :`<p class="empty">This envelope is still sealed. Check your pocket for today's card.</p>`;
 }
-env.addEventListener('click',()=>{if(!env.classList.contains('open'))startMusic();env.classList.add('open');document.body.classList.add('shown');document.getElementById('hint').textContent='';});
+env.addEventListener('click',()=>{env.classList.add('open');document.body.classList.add('shown');document.getElementById('hint').textContent='';});
 rev.addEventListener('click',e=>{if(e.target.closest('#spinb'))spin();});
-document.getElementById('mute').addEventListener('click',()=>{musicOn?stopMusic():startMusic();});
 window.addEventListener('hashchange',render);
 render();
 }
